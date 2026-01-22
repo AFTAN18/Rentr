@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { User, UserRole } from '../types';
 import Card from '../components/ui/Card';
 import { 
@@ -12,8 +12,10 @@ import {
   FileText
 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, AreaChart, Area } from 'recharts';
-import { MOCK_ANALYTICS_DATA, MOCK_REQUESTS } from '../services/mockData';
+import { apiService } from '../services/api';
 import StatusChip from '../components/ui/StatusChip';
+import { SkeletonCard, Skeleton } from '../components/ui/Skeleton';
+import { useToast } from '../hooks/useToast';
 
 interface DashboardProps {
   user: User;
@@ -37,6 +39,49 @@ const StatCard: React.FC<{ title: string; value: string; icon: React.ReactNode; 
 const Dashboard: React.FC<DashboardProps> = ({ user }) => {
   const isManager = user.role === UserRole.MANAGER || user.role === UserRole.ADMIN;
   const isTenant = user.role === UserRole.TENANT;
+  const [loading, setLoading] = useState(true);
+  const [requests, setRequests] = useState<any[]>([]);
+  const [analytics, setAnalytics] = useState<any>(null);
+  const { showToast } = useToast();
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [requestsRes, analyticsRes] = await Promise.all([
+        apiService.getServiceRequests(),
+        isManager ? apiService.getAnalytics() : Promise.resolve({ data: null })
+      ]);
+
+      if (requestsRes.data) {
+        setRequests(requestsRes.data);
+      }
+      if (analyticsRes.data) {
+        setAnalytics(analyticsRes.data);
+      }
+    } catch (error) {
+      showToast('Failed to load dashboard data', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-8 w-64" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[1, 2, 3].map(i => <SkeletonCard key={i} />)}
+        </div>
+      </div>
+    );
+  }
+
+  const activeRequests = requests.filter(r => r.status !== 'COMPLETED' && r.status !== 'CANCELLED');
+  const completedRequests = requests.filter(r => r.status === 'COMPLETED');
 
   // Tenant View
   if (isTenant) {
@@ -56,19 +101,19 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
            <StatCard 
             title="My Active Requests" 
-            value="3" 
+            value={activeRequests.length.toString()} 
             icon={<AlertCircle />} 
             color="border-blue-500"
           />
            <StatCard 
             title="Resolved This Month" 
-            value="1" 
+            value={completedRequests.length.toString()} 
             icon={<CheckCircle2 />} 
             color="border-emerald-500"
           />
            <StatCard 
-            title="Avg Response Time" 
-            value="2 hrs" 
+            title="Total Requests" 
+            value={requests.length.toString()} 
             icon={<Clock />} 
             color="border-brand-accent"
           />
@@ -78,7 +123,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
            <div className="lg:col-span-2">
               <Card title="My Recent Requests">
                  <div className="space-y-4">
-                    {MOCK_REQUESTS.slice(0, 3).map(req => (
+                    {requests.slice(0, 5).map(req => (
                        <div key={req.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border border-slate-100">
                           <div>
                              <h4 className="font-semibold text-slate-800">{req.title}</h4>
@@ -87,6 +132,9 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
                           <StatusChip status={req.status} />
                        </div>
                     ))}
+                    {requests.length === 0 && (
+                      <p className="text-center text-slate-500 py-8">No requests yet</p>
+                    )}
                  </div>
               </Card>
            </div>
@@ -124,32 +172,28 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Active Requests" 
-          value="14" 
+          value={activeRequests.length.toString()} 
           icon={<AlertCircle />} 
-          trend="+12% from last week" 
           color="border-blue-500"
         />
         <StatCard 
-          title="SLA Breaches" 
-          value="2" 
+          title="SLA Compliance" 
+          value={analytics?.slaComplianceRate ? `${analytics.slaComplianceRate.toFixed(1)}%` : '0%'} 
           icon={<Clock />} 
-          trend="-5% from last week" 
-          color="border-red-500" 
+          color="border-brand-accent" 
         />
-        {isManager && (
+        {isManager && analytics && (
           <>
             <StatCard 
-              title="Active Contractors" 
-              value="28" 
+              title="Avg Completion Time" 
+              value={analytics.averageJobCompletionTimeHours ? `${analytics.averageJobCompletionTimeHours.toFixed(1)}h` : '0h'} 
               icon={<Users />} 
-              trend="+2 new" 
               color="border-brand-accent" 
             />
             <StatCard 
-              title="Monthly Spend" 
-              value="$45.2k" 
+              title="Total Revenue" 
+              value={analytics.revenueTrends?.totalRevenue ? `$${(analytics.revenueTrends.totalRevenue / 1000).toFixed(1)}k` : '$0'} 
               icon={<DollarSign />} 
-              trend="+8% vs avg" 
               color="border-emerald-500" 
             />
           </>
@@ -159,56 +203,47 @@ const Dashboard: React.FC<DashboardProps> = ({ user }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Chart */}
         <div className="lg:col-span-2">
-          <Card title="Request Volume & Completion" className="h-full">
+          <Card title="Request Status Distribution" className="h-full">
             <div className="h-72 w-full mt-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={MOCK_ANALYTICS_DATA}>
-                  <defs>
-                    <linearGradient id="colorRequests" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0f172a" stopOpacity={0.8}/>
-                      <stop offset="95%" stopColor="#0f172a" stopOpacity={0}/>
-                    </linearGradient>
-                    <linearGradient id="colorCompleted" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0d9488" stopOpacity={0.8}/>
-                      <stop offset="95%" stopColor="#0d9488" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-                  <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
-                    cursor={{stroke: '#cbd5e1', strokeDasharray: '5 5'}}
-                  />
-                  <Area type="monotone" dataKey="requests" name="New Requests" stroke="#0f172a" strokeWidth={3} fillOpacity={1} fill="url(#colorRequests)" />
-                  <Area type="monotone" dataKey="completed" name="Resolved" stroke="#0d9488" strokeWidth={3} fillOpacity={1} fill="url(#colorCompleted)" />
-                </AreaChart>
-              </ResponsiveContainer>
+              {analytics?.statusDistribution ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={Object.entries(analytics.statusDistribution).map(([name, value]) => ({ name, value }))}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                    <YAxis axisLine={false} tickLine={false} tick={{fill: '#64748b'}} />
+                    <Tooltip 
+                      contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' }}
+                    />
+                    <Bar dataKey="value" fill="#0d9488" radius={[8, 8, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex items-center justify-center h-full text-slate-400">
+                  No data available
+                </div>
+              )}
             </div>
           </Card>
         </div>
 
         {/* Recent Activity / SLA Watch */}
         <div className="lg:col-span-1">
-          <Card title="Priority Attention (SLA Watch)" className="h-full">
+          <Card title="Recent Requests" className="h-full">
             <div className="space-y-4 mt-2">
-              {MOCK_REQUESTS.filter(r => new Date(r.slaDeadline) > new Date()).slice(0, 4).map(req => (
+              {requests.slice(0, 5).map(req => (
                 <div key={req.id} className="p-3 bg-slate-50 rounded-lg border border-slate-100 hover:border-slate-300 transition-colors cursor-pointer group">
                   <div className="flex justify-between items-start mb-2">
                     <StatusChip status={req.priority} type="priority" />
-                    <span className="text-xs font-mono text-slate-400">{req.id}</span>
+                    <span className="text-xs font-mono text-slate-400">#{req.id}</span>
                   </div>
                   <h4 className="font-medium text-slate-800 text-sm mb-1 group-hover:text-blue-600">{req.title}</h4>
-                  <div className="flex items-center text-xs text-slate-500">
-                    <Clock className="w-3 h-3 mr-1 text-orange-500" />
-                    <span>Due in {Math.round((new Date(req.slaDeadline).getTime() - Date.now()) / (1000 * 60 * 60))} hrs</span>
-                  </div>
+                  <p className="text-xs text-slate-500">{req.location}</p>
                 </div>
               ))}
+              {requests.length === 0 && (
+                <p className="text-center text-slate-500 py-8">No requests yet</p>
+              )}
             </div>
-            <button className="w-full mt-4 py-2 text-sm text-center text-blue-600 hover:text-blue-700 font-medium">
-              View All Active Jobs
-            </button>
           </Card>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import ServiceRequests from './pages/ServiceRequests';
@@ -7,36 +7,40 @@ import JobTracking from './pages/JobTracking';
 import Billing from './pages/Billing';
 import Analytics from './pages/Analytics';
 import Login from './pages/Login';
+import { ToastContainer } from './components/ui/Toast';
+import { useToast } from './hooks/useToast';
 import { User, UserRole } from './types';
 import { Bell, Search } from 'lucide-react';
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const { toasts, showToast, removeToast } = useToast();
 
-  const handleLogin = (role: UserRole) => {
-    let name = 'Alex Hamilton';
-    let email = 'alex@rentr.com';
-
-    if (role === UserRole.TENANT) {
-      name = 'Sarah Tenant';
-      email = 'sarah@tenant.com';
-    } else if (role === UserRole.CONTRACTOR) {
-      name = 'John Fixit';
-      email = 'john@fixit.com';
+  useEffect(() => {
+    // Check for stored auth token
+    const token = localStorage.getItem('authToken');
+    if (token) {
+      // In a real app, validate token with backend
+      // For now, we'll require re-login
     }
+  }, []);
 
+  const handleLogin = (userData: { id: string; name: string; email: string; role: UserRole; token: string }) => {
     setUser({
-      id: 'u1',
-      name: name,
-      email: email,
-      role: role,
+      id: userData.id,
+      name: userData.name,
+      email: userData.email,
+      role: userData.role,
     });
     setActiveTab('dashboard');
+    showToast(`Welcome back, ${userData.name}!`, 'success');
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('authToken');
     setUser(null);
+    showToast('Logged out successfully', 'info');
   };
 
   if (!user) {
@@ -99,6 +103,8 @@ const App: React.FC = () => {
 
         {renderContent()}
       </main>
+      
+      <ToastContainer toasts={toasts} onRemove={removeToast} />
     </div>
   );
 };

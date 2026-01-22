@@ -1,0 +1,10 @@
+spring:
+  jpa:
+    show-sql: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rentr_db
+
+logging:
+  level:
+    root: INFO
+    com.rentr: DEBUG
