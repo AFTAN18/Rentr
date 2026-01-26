@@ -107,39 +107,39 @@ const Login: React.FC<LoginProps> = ({ onLogin }) => {
           <p className="text-sm font-medium text-slate-400 uppercase tracking-wider text-center mb-2">Quick Login (Demo)</p>
           
           <button 
-            onClick={() => handleLogin('tenant@rentr.com', 'tenant123')}
+            onClick={() => handleLogin('tenant1@rentr.com', 'tenant123')}
             disabled={loading}
-            className="w-full group relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-brand-accent hover:shadow-md transition-all bg-white disabled:opacity-50"
+            className="w-full group relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all bg-white disabled:opacity-50"
           >
              <div className="flex flex-col items-start">
                <span className="font-bold text-slate-800">Tenant / Requester</span>
-               <span className="text-xs text-slate-500">tenant@rentr.com</span>
+               <span className="text-xs text-slate-500">tenant1@rentr.com</span>
             </div>
-            <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-brand-accent transition-colors" />
+            <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-accent-teal transition-colors" />
           </button>
 
           <button 
             onClick={() => handleLogin('admin@rentr.com', 'admin123')}
             disabled={loading}
-            className="w-full group relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-brand-accent hover:shadow-md transition-all bg-white disabled:opacity-50"
+            className="w-full group relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all bg-white disabled:opacity-50"
           >
             <div className="flex flex-col items-start">
                <span className="font-bold text-slate-800">Admin / Manager</span>
                <span className="text-xs text-slate-500">admin@rentr.com</span>
             </div>
-            <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-brand-accent transition-colors" />
+            <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-accent-teal transition-colors" />
           </button>
 
           <button 
-            onClick={() => handleLogin('contractor1@rentr.com', 'contractor123')}
+            onClick={() => handleLogin('john@contractor.com', 'contractor123')}
             disabled={loading}
-            className="w-full group relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-brand-accent hover:shadow-md transition-all bg-white disabled:opacity-50"
+            className="w-full group relative flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:border-accent-teal hover:shadow-md transition-all bg-white disabled:opacity-50"
           >
              <div className="flex flex-col items-start">
                <span className="font-bold text-slate-800">Contractor</span>
-               <span className="text-xs text-slate-500">contractor1@rentr.com</span>
+               <span className="text-xs text-slate-500">john@contractor.com</span>
             </div>
-            <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-brand-accent transition-colors" />
+            <ArrowRight className="w-5 h-5 text-slate-300 group-hover:text-accent-teal transition-colors" />
           </button>
         </div>
 

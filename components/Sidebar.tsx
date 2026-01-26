@@ -48,9 +48,9 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, role, onLogo
   };
 
   return (
-    <aside className="w-64 bg-brand-900 text-slate-300 flex flex-col h-screen fixed left-0 top-0 z-20 transition-all duration-300 shadow-xl">
+    <aside className="w-64 text-slate-300 flex flex-col h-screen fixed left-0 top-0 z-20 transition-all duration-300 shadow-xl" style={{ backgroundColor: 'var(--color-brand-900)' }}>
       <div className="p-6 border-b border-slate-700 flex items-center space-x-3">
-        <div className="bg-brand-accent p-2 rounded-lg">
+        <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--color-accent-teal)' }}>
           <Building2 className="w-6 h-6 text-white" />
         </div>
         <div>
@@ -63,7 +63,10 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, role, onLogo
         {role === UserRole.TENANT && (
              <button
               onClick={() => setActiveTab('requests')}
-              className="w-full mb-6 flex items-center justify-center space-x-2 px-3 py-3 rounded-lg bg-brand-accent hover:bg-brand-accentHover text-white shadow-lg transition-all duration-200"
+              className="w-full mb-6 flex items-center justify-center space-x-2 px-3 py-3 rounded-lg text-white shadow-lg transition-all duration-200"
+              style={{ backgroundColor: 'var(--color-accent-teal)' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-accent-teal-light)'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--color-accent-teal)'}
             >
               <PlusCircle className="w-5 h-5" />
               <span className="font-bold text-sm">Post New Issue</span>
@@ -78,11 +81,15 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, role, onLogo
               onClick={() => setActiveTab(item.id)}
               className={`w-full flex items-center space-x-3 px-3 py-3 rounded-lg transition-all duration-200 group ${
                 isActive 
-                  ? 'bg-brand-800 text-white shadow-md border-l-4 border-brand-accent' 
-                  : 'hover:bg-brand-800/50 hover:text-white'
+                  ? 'text-white shadow-md border-l-4' 
+                  : 'hover:bg-opacity-50 hover:text-white'
               }`}
+              style={isActive ? { 
+                backgroundColor: 'var(--color-brand-800)',
+                borderLeftColor: 'var(--color-accent-teal)'
+              } : {}}
             >
-              <item.icon className={`w-5 h-5 ${isActive ? 'text-brand-accent' : 'text-slate-400 group-hover:text-white'}`} />
+              <item.icon className={`w-5 h-5 ${isActive ? '' : 'text-slate-400 group-hover:text-white'}`} style={isActive ? { color: 'var(--color-accent-teal)' } : {}} />
               <span className="font-medium text-sm">{item.label}</span>
             </button>
           );
@@ -92,14 +99,17 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, role, onLogo
       <div className="p-4 border-t border-slate-700">
         <button 
           onClick={() => setActiveTab('settings')}
-          className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg mb-2 ${activeTab === 'settings' ? 'bg-brand-800 text-white' : 'hover:text-white'}`}
+          className={`w-full flex items-center space-x-3 px-3 py-2 rounded-lg mb-2 ${activeTab === 'settings' ? 'text-white' : 'hover:text-white'}`}
+          style={activeTab === 'settings' ? { backgroundColor: 'var(--color-brand-800)' } : {}}
         >
           <Settings className="w-5 h-5 text-slate-400" />
           <span className="text-sm">Settings</span>
         </button>
         <button 
           onClick={onLogout}
-          className="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-red-400 hover:bg-brand-800 hover:text-red-300 transition-colors"
+          className="w-full flex items-center space-x-3 px-3 py-2 rounded-lg text-red-400 hover:text-red-300 transition-colors"
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--color-brand-800)'}
+          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
         >
           <LogOut className="w-5 h-5" />
           <span className="text-sm">Sign Out</span>

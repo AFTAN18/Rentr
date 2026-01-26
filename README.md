@@ -5,8 +5,8 @@ A secure, scalable, enterprise-grade full-stack application that manages the com
 ## 🏗️ Architecture
 
 - **Frontend**: React + TypeScript + Vite
-- **Backend**: Java 17 + Spring Boot 3.2
-- **Database**: PostgreSQL
+- **Backend**: Node.js + Express + TypeScript
+- **Database**: PostgreSQL with Sequelize ORM
 - **Authentication**: JWT-based with RBAC
 - **Architecture**: Layered client-server architecture
 
@@ -19,26 +19,42 @@ A secure, scalable, enterprise-grade full-stack application that manages the com
 - Maven 3.9+
 - PostgreSQL 15+ (or use Docker)
 
-### Backend Setup
+### Backend Setup (Node.js)
 
-1. Navigate to backend directory:
+1. Navigate to backend-node directory:
 ```bash
-cd backend
+cd backend-node
 ```
 
-2. Configure database in `src/main/resources/application.yml` or use environment variables
-
-3. Run with Maven:
+2. Install dependencies:
 ```bash
-mvn spring-boot:run
+npm install
 ```
 
-Or use Docker:
+3. Configure environment variables:
 ```bash
-docker-compose up
+cp .env.example .env
+# Edit .env with your database credentials
+```
+
+4. Create PostgreSQL database:
+```sql
+CREATE DATABASE rentr_db;
+```
+
+5. Run database seed (optional):
+```bash
+npm run seed
+```
+
+6. Start development server:
+```bash
+npm run dev
 ```
 
 The backend will start on `http://localhost:8080`
+
+See `backend-node/README.md` for detailed backend documentation.
 
 ### Frontend Setup
 
@@ -84,19 +100,19 @@ The frontend will start on `http://localhost:3000`
 
 ## 🧪 Testing
 
-Run backend tests:
+Backend tests (when implemented):
 ```bash
-cd backend
-mvn test
+cd backend-node
+npm test
 ```
 
 ## 📦 Deployment
 
 ### Docker Deployment
 
-Build and run:
+Backend Docker setup (when configured):
 ```bash
-cd backend
+cd backend-node
 docker-compose up -d
 ```
 

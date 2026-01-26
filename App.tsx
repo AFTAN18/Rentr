@@ -87,7 +87,8 @@ const App: React.FC = () => {
                  <input 
                    type="text" 
                    placeholder="Global search..." 
-                   className="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent/50 w-64 transition-all"
+                   className="pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 w-64 transition-all"
+                   style={{ '--tw-ring-color': 'var(--color-accent-teal)' } as React.CSSProperties}
                  />
                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
@@ -95,7 +96,7 @@ const App: React.FC = () => {
                  <Bell className="w-5 h-5" />
                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
               </button>
-              <div className="h-8 w-8 rounded-full bg-brand-900 text-white flex items-center justify-center font-bold text-sm">
+              <div className="h-8 w-8 rounded-full text-white flex items-center justify-center font-bold text-sm" style={{ backgroundColor: 'var(--color-brand-900)' }}>
                  {user.name.charAt(0)}
               </div>
            </div>
